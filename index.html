@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CNIC Print Utility</title>
+    <style>
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: #f1f5f4;
+            color: #20332c;
+            font: 16px/1.55 Arial, sans-serif
+        }
+
+        .app {
+            max-width: 900px;
+            margin: 32px auto;
+            padding: 0 20px 30px
+        }
+
+        header {
+            background: #174c37;
+            color: white;
+            padding: 28px;
+            border-radius: 16px
+        }
+
+        h1,
+        h2,
+        h3,
+        p {
+            margin: 0
+        }
+
+        h1 {
+            font-size: 30px
+        }
+
+        header p {
+            color: #d8eee2;
+            margin-top: 6px
+        }
+
+        h2 {
+            font-size: 20px;
+            margin-bottom: 12px
+        }
+
+        .stats,
+        .uploads {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px
+        }
+
+        .stats {
+            margin: 16px 0
+        }
+
+        .panel,
+        .stat {
+            background: white;
+            border: 1px solid #d8e3dd;
+            border-radius: 12px;
+            padding: 20px
+        }
+
+        .stat strong {
+            display: block;
+            font-size: 20px;
+            color: #174c37
+        }
+
+        small,
+        .muted {
+            color: #52665d
+        }
+
+        .panel {
+            margin-bottom: 16px
+        }
+
+        ol {
+            padding-left: 22px;
+            margin: 0
+        }
+
+        .uploads {
+            grid-template-columns: repeat(2, minmax(0, 1fr))
+        }
+
+        .upload {
+            border: 1px dashed #9bb5a6;
+            border-radius: 10px;
+            padding: 16px;
+            background: #f8fbf9;
+            min-width: 0
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px
+        }
+
+        input {
+            width: 100%;
+            font-size: 14px;
+            margin: 12px 0
+        }
+
+        .preview {
+            width: 100%;
+            aspect-ratio: 85.6/53.98;
+            display: grid;
+            place-items: center;
+            background: #e6eee9;
+            border-radius: 8px;
+            overflow: hidden;
+            color: #52665d;
+            font-size: 14px
+        }
+
+        .preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover
+        }
+
+        [hidden] {
+            display: none !important
+        }
+
+        .status {
+            font-size: 13px;
+            color: #52665d;
+            margin-top: 8px
+        }
+
+        .ready {
+            color: #17663c;
+            font-weight: bold
+        }
+
+        button {
+            width: 100%;
+            border: 0;
+            border-radius: 8px;
+            background: #207448;
+            color: white;
+            padding: 14px;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 18px
+        }
+
+        button:disabled {
+            background: #87988f;
+            cursor: not-allowed
+        }
+
+        button:focus-visible,
+        input:focus-visible,
+        summary:focus-visible {
+            outline: 3px solid #519e78;
+            outline-offset: 3px
+        }
+
+        details {
+            border-top: 1px solid #d8e3dd;
+            padding: 12px 0
+        }
+
+        summary {
+            font-weight: bold;
+            cursor: pointer
+        }
+
+        details p,
+        details ul {
+            margin: 8px 0
+        }
+
+        .privacy {
+            font-size: 14px;
+            color: #52665d;
+            text-align: center;
+            margin-top: 12px
+        }
+
+        #report {
+            display: none
+        }
+
+        @page {
+            size: A4 portrait;
+            margin: 0
+        }
+
+        .page {
+            position: relative;
+            width: 210mm;
+            height: 297mm;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: white
+        }
+
+        .card {
+            position: absolute;
+            width: 85.6mm;
+            height: 53.98mm;
+            overflow: hidden
+        }
+
+        .card img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px 15px;
+            margin-top: 30px;
+            border-top: 1px solid #dce5df;
+            color: #245b40;
+            font-size: 14px;
+        }
+
+        .footer p {
+            margin: 5px 0;
+        }
+
+        .footer-subtitle {
+            font-size: 12px;
+            color: #6c757d;
+        }
+
+        @media print {
+            .footer {
+                display: none !important;
+            }
+        }
+
+        @media(max-width:600px) {
+            .app {
+                margin: 16px auto;
+                padding: 0 12px 20px
+            }
+
+            .uploads {
+                grid-template-columns: 1fr
+            }
+
+            .stat {
+                padding: 10px
+            }
+
+            .stat strong {
+                font-size: 16px
+            }
+
+            header,
+            .panel {
+                padding: 16px
+            }
+        }
+
+        @media print {
+
+            html,
+            body {
+                margin: 0 !important;
+                padding: 0 !important;
+                background: white !important
+            }
+
+            .app {
+                display: none !important
+            }
+
+            #report {
+                display: block
+            }
+
+            .page {
+                break-after: page;
+                page-break-after: always
+            }
+
+            .page:last-child {
+                break-after: auto;
+                page-break-after: auto
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="app">
+        <header>
+            <h1>CNIC Print Utility</h1>
+            <p>Prepare eight double-sided CNIC copies on a single A4 sheet.</p>
+        </header>
+        <section class="stats" aria-label="Report specifications">
+            <div class="stat"><strong>8 copies</strong><small>Per sheet</small></div>
+            <div class="stat"><strong>A4</strong><small>Portrait · 2 pages</small></div>
+            <div class="stat"><strong>85.6 × 54 mm</strong><small>Card size</small></div>
+        </section>
+        <section class="panel">
+            <h2>Quick start</h2>
+            <ol>
+                <li>Select clear images of the front and back of the CNIC.</li>
+                <li>Check both previews for correct orientation and framing.</li>
+                <li>Click Print Report and use the recommended settings below.</li>
+            </ol>
+        </section>
+        <section class="panel">
+            <h2>Upload CNIC images</h2>
+            <form id="form">
+                <div class="uploads">
+                    <div class="upload"><label for="front">01 · Front side</label>
+                        <div class="preview"><span id="frontEmpty">Front image preview</span><img id="frontPreview"
+                                alt="Front CNIC preview" hidden></div><input type="file" id="front" accept="image/*"
+                            required>
+                        <p class="status" id="frontStatus" aria-live="polite">No image selected</p>
+                    </div>
+                    <div class="upload"><label for="back">02 · Back side</label>
+                        <div class="preview"><span id="backEmpty">Back image preview</span><img id="backPreview"
+                                alt="Back CNIC preview" hidden></div><input type="file" id="back" accept="image/*"
+                            required>
+                        <p class="status" id="backStatus" aria-live="polite">No image selected</p>
+                    </div>
+                </div><button type="submit" id="printButton" disabled>Print Report</button>
+                <p class="privacy">Images stay in your browser. No server upload is required.</p>
+            </form>
+        </section>
+        <section class="panel">
+            <h2>Printing guide</h2>
+            <details open>
+                <summary>Recommended printer settings</summary>
+                <ul>
+                    <li>Paper: A4, portrait</li>
+                    <li>Scale: 100% / Actual size (not Fit to page)</li>
+                    <li>Margins: None; headers and footers: Off</li>
+                    <li>Two-sided: Flip on long edge</li>
+                    <li>Pages per sheet: 1</li>
+                </ul>
+            </details>
+            <details>
+                <summary>How the report is arranged</summary>
+                <p>Page 1 contains eight front images in two columns and four rows. Page 2 contains eight back images in
+                    corresponding positions, with columns mirrored for long-edge duplex printing. Cut the cards after
+                    printing.</p>
+            </details>
+            <details>
+                <summary>Image preparation and cropping</summary>
+                <p>Use clear, straight, landscape images cropped close to the card edges. The utility centers and crops
+                    each image to 85.60 × 53.98 mm without stretching. If text or edges are cut off in the preview, crop
+                    the original image before uploading.</p>
+            </details>
+            <details>
+                <summary>Manual double-sided printing</summary>
+                <p>If duplex printing is unavailable, print page 1 first, reinsert the sheet according to your printer's
+                    paper feed direction, then print page 2. Test with a spare sheet first.</p>
+            </details>
+            <details>
+                <summary>Alignment and troubleshooting</summary>
+                <p>Print a test sheet before using the final copies. Printer feed tolerances may cause small offsets. If
+                    the report is scaled or split, check A4, 100% scale, no margins and the print preview. Some printers
+                    cannot print near the edges.</p>
+            </details>
+        </section>
+    </main>
+    <div class="footer">
+        <p>
+            &copy; <span id="currentYear"></span> CNIC Print Utility.
+            All rights reserved.
+        </p>
+        <p class="footer-subtitle">
+            Designed & Developed by <a href="https://xubairaslam.github.io/portfolio/">Muhammad Zubair Aslam</a><br>
+            Contact: +923216074952 | zubairaslam881@gmail.com
+        </p>
+    </div>
+
+
+    <div id="report"></div>
+    <script>
+        const report = document.getElementById('report'), button = document.getElementById('printButton');
+        const urls = {front: null, back: null}, ready = {front: false, back: false}, versions = {front: 0, back: 0};
+        let printing = false;
+        function updateButton() {button.disabled = printing || !ready.front || !ready.back;}
+        function setup(side) {
+            const input = document.getElementById(side), preview = document.getElementById(side + 'Preview'), empty = document.getElementById(side + 'Empty'), status = document.getElementById(side + 'Status');
+            input.addEventListener('change', async () => {
+                const version = ++versions[side]; ready[side] = false; updateButton(); report.replaceChildren();
+                if (urls[side]) URL.revokeObjectURL(urls[side]); urls[side] = null;
+                preview.hidden = true; preview.removeAttribute('src'); empty.hidden = false; status.classList.remove('ready'); status.textContent = 'No image selected';
+                const file = input.files[0]; if (!file) return;
+                const url = URL.createObjectURL(file); urls[side] = url; status.textContent = 'Loading image…';
+                try {
+                    preview.src = url; await preview.decode(); if (version !== versions[side]) return;
+                    preview.hidden = false; empty.hidden = true; ready[side] = true; status.textContent = 'Image ready · ' + file.name; status.classList.add('ready');
+                } catch (e) {if (version !== versions[side]) return; URL.revokeObjectURL(url); urls[side] = null; preview.removeAttribute('src'); input.value = ''; status.textContent = 'Invalid image. Please select another file.';}
+                updateButton();
+            });
+        }
+        setup('front'); setup('back');
+        function createPage(url, isBack) {
+            const page = document.createElement('div'); page.className = 'page';
+            for (let row = 0; row < 4; row++)for (let col = 0; col < 2; col++) {
+                const card = document.createElement('div'); card.className = 'card';
+                card.style.left = (15 + (isBack ? 1 - col : col) * 94.4) + 'mm'; card.style.top = (22 + row * 66.3) + 'mm';
+                const img = document.createElement('img'); img.src = url; img.alt = isBack ? 'CNIC Back' : 'CNIC Front'; card.appendChild(img); page.appendChild(card);
+            } return page;
+        }
+        document.getElementById('form').addEventListener('submit', async e => {
+            e.preventDefault(); if (!ready.front || !ready.back || printing) return;
+            printing = true; updateButton();
+            try {
+                report.replaceChildren(createPage(urls.front, false), createPage(urls.back, true));
+                await Promise.all(Array.from(report.querySelectorAll('img'), img => img.decode())); window.print();
+            } catch (error) {alert('Unable to load print images. Please select the images again.');}
+            finally {printing = false; updateButton();}
+        });
+    </script>
+    <script>
+        document.getElementById("currentYear").textContent =
+            new Date().getFullYear();
+    </script>
+</body>
+
+</html>
